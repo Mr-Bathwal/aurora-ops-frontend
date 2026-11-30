@@ -22,7 +22,8 @@
  * Cards and rules are ignored deliberately. Text is *meant* to sit on top of a filled panel;
  * only text overlapping other text is a real fault.
  */
-// readFileSync / path helpers; createRequire lets an ES module load a CommonJS dependency.
+// Imports: path helpers locate the pptx next to this file; createRequire lets an ES module load a CommonJS dependency.
+// HONEST NOTE: readFileSync is imported on the next line but never used (the pptx is read by adm-zip), which is the one eslint warning in this repo.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
