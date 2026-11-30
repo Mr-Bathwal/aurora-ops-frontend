@@ -4,24 +4,20 @@
 # =====================================================================================
 # USAGE (Windows PowerShell): powershell -File deck/animate-deck.ps1 [-File Aurora-Ops-
 # Overview.pptx]   (build the deck first with node deck/build-deck.mjs)
-# KEYWORDS: PowerShell + COM automation (PowerPoint.Application), SlideShowTransition.EntryEffect
-# (transition), TimeLine.MainSequence.AddEffect (animation), trigger types (on click / with previous
-# / after previous), hashtable of per-slide rules, selecting shapes BY GEOMETRY (band of Top
-# values), idempotent re-run.
-# CROSS-Q: WHY a separate script and not animations in build-deck.mjs?  A: pptxgenjs has no
+# DESIGN NOTE: WHY a separate script and not animations in build-deck.mjs? Pptxgenjs has no
 # animation or transition API (stated in the header above), so the deck is built first and animated
 # second through PowerPoint's own object model.
-# CROSS-Q: WHY pick shapes by position instead of by name?  A: pptxgenjs does not give shapes names,
+# DESIGN NOTE: WHY pick shapes by position instead of by name? Pptxgenjs does not give shapes names,
 # so the rules select 'shapes whose top edge falls in this band'.
-# CROSS-Q: WHY animate only some slides?  A: a design choice stated in the header: one quiet
+# DESIGN NOTE: WHY animate only some slides? A design choice stated in the header: one quiet
 # transition everywhere; only flow diagrams reveal step by step.
-# HONEST NOTE: needs Windows + desktop PowerPoint; it was not run in the Linux environment where
-# these comments were added. It SAVES THE FILE IN PLACE (overwrites the .pptx it opens).
-# HONEST NOTE: the per-slide bands in $rules are hard-coded numbers. Checked offline by reading the
-# slide XML of a freshly built deck: the slide 3 band (2.55-2.70 in) contains NO shape tops, slide
-# 2's contains one and slide 8's two, whereas slide 6 matches 9 and slide 11 matches 10. So some
-# rules look out of date with the current build-deck.mjs layout; the 'clicks to advance' line
-# printed at the end shows what actually happened on a real run.
+# NOTE: needs Windows + desktop PowerPoint; it was not run in the Linux environment where these
+# comments were added. It SAVES THE FILE IN PLACE (overwrites the .pptx it opens).
+# NOTE: the per-slide bands in $rules are hard-coded numbers. Checked offline by reading the slide
+# XML of a freshly built deck: the slide 3 band (2.55-2.70 in) contains NO shape tops, slide 2's
+# contains one and slide 8's two, whereas slide 6 matches 9 and slide 11 matches 10. So some rules
+# look out of date with the current build-deck.mjs layout; the 'clicks to advance' line printed at
+# the end shows what actually happened on a real run.
 # Adds slide transitions and build animations.
 #
 # pptxgenjs cannot do either — it has no animation or transition API at all, which is why this
@@ -215,8 +211,8 @@ if ($openBefore -eq 0 -and $app.Presentations.Count -eq 0) { $app.Quit() }
 
 # SUMMARY output: number of slides given a transition...
 "transitions applied : {0} slides" -f $transitioned
-# ...animated shapes (HONEST NOTE: 'across N slides' prints the number of RULES, not the number of
-# slides that actually received effects)...
+# ...animated shapes (NOTE: 'across N slides' prints the number of RULES, not the number of slides
+# that actually received effects)...
 "build animations    : {0} shapes across {1} slides" -f $animated, $rules.Count
 # ...and clicks needed per slide, formatted s<slide>=<count> and sorted by slide number.
 "clicks to advance   : {0}" -f (($clicks.GetEnumerator() | Sort-Object Name | ForEach-Object { "s$($_.Name)=$($_.Value)" }) -join "  ")

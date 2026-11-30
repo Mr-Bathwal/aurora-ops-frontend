@@ -4,16 +4,12 @@
 # =====================================================================================
 # USAGE (Windows PowerShell): powershell -File deck/render-deck.ps1 [-File Aurora-Ops-Overview.pptx]
 # [-Out render] [-Width 1600]
-# KEYWORDS: PowerShell script, param() block (named parameters with defaults), COM automation (New-
-# Object -ComObject PowerPoint.Application), Presentations.Open, Export(...,"PNG",...), Join-Path /
-# Split-Path, ReleaseComObject.
-# CROSS-Q: WHY a .ps1 and not another Node script?  A: only desktop PowerPoint itself can lay out
+# DESIGN NOTE: WHY a .ps1 and not another Node script? Only desktop PowerPoint itself can lay out
 # and draw the slides exactly as presented, and PowerPoint exposes that through Windows COM, which
 # PowerShell drives natively.
-# HONEST NOTE: Windows + an installed desktop PowerPoint are REQUIRED. It cannot run on Linux/macOS
-# or in a plain CI container, so it was not run in the Linux environment where these comments were
-# added.
-# HONEST NOTE: the header above says it 'never calls Quit()', but the code near the end DOES call
+# NOTE: Windows + an installed desktop PowerPoint are REQUIRED. It cannot run on Linux/macOS or in a
+# plain CI container, so it was not run in the Linux environment where these comments were added.
+# NOTE: the header above says it 'never calls Quit()', but the code near the end DOES call
 # $app.Quit() - only when PowerPoint had no other presentation open. The code is the truth; the
 # sentence is slightly out of date.
 # Renders a .pptx to one PNG per slide, so the deck can actually be looked at.
@@ -28,8 +24,8 @@
 # param() declares the script's command-line parameters (PowerShell binds them by name, e.g. -Width
 # 1200). The values after = are the defaults.
 param(
-  # -File: the .pptx file name, looked up inside the deck/ folder. HONEST NOTE: this default uses a
-  # hyphen ('-new') while build-deck.mjs's fallback names use a dot ('.new.pptx'), so pass -File
+  # -File: the .pptx file name, looked up inside the deck/ folder. NOTE: this default uses a hyphen
+  # ('-new') while build-deck.mjs's fallback names use a dot ('.new.pptx'), so pass -File
   # explicitly.
   [string]$File = "Aurora-Ops-Overview-new.pptx",
   # -Out: name of the output sub-folder that receives the PNGs (it is deleted and re-created on

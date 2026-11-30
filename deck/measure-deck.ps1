@@ -4,16 +4,13 @@
 # =====================================================================================
 # USAGE (Windows PowerShell): powershell -File deck/measure-deck.ps1 [-File Aurora-Ops-
 # Overview.pptx]
-# KEYWORDS: PowerShell + COM automation (PowerPoint.Application), TextFrame.TextRange.BoundHeight
-# (the laid-out text height in points), shape Top/Height, exit codes (1 = no file, 2 = nothing
-# measured), -f string formatting.
-# CROSS-Q: WHY this when check-deck.mjs already exists?  A: check-deck.mjs only sees the box sizes
+# DESIGN NOTE: WHY this when check-deck.mjs already exists? Check-deck.mjs only sees the box sizes
 # the build script DECLARED; a box declared 0.4 in tall whose text wraps to two lines still looks
 # fine there. Only the real renderer knows the wrapped height (explained in the header above).
-# CROSS-Q: WHY exit non-zero when nothing was measured?  A: a checker that prints 'clean' after
+# DESIGN NOTE: WHY exit non-zero when nothing was measured? A checker that prints 'clean' after
 # measuring nothing would be worse than no checker (see the comment at the open step).
-# HONEST NOTE: needs Windows + desktop PowerPoint; it was not run in the Linux environment where
-# these comments were added. All units here are POINTS (72 per inch).
+# NOTE: needs Windows + desktop PowerPoint; it was not run in the Linux environment where these
+# comments were added. All units here are POINTS (72 per inch).
 # Measures the text PowerPoint actually laid out, not the boxes the build script declared.
 #
 # check-deck.mjs reads the declared rectangles from the file, which is why a box declared 0.4"

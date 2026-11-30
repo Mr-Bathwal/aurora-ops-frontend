@@ -3,15 +3,11 @@
 // flags text running off a slide, text overlapping text or images, and negative shape sizes
 // =====================================================================================
 // USAGE: node deck/check-deck.mjs [file.pptx]
-// KEYWORDS: a .pptx is a ZIP of XML files (adm-zip), slide geometry in EMU (English Metric Units:
-// 914,400 per inch), regex over <a:off>/<a:ext> (offset/size) elements, rectangle-intersection
-// test, createRequire to use a CommonJS package from an ES module.
-// CROSS-Q: WHY check the XML instead of rendering?  A: there is no PowerPoint renderer on the build
+// DESIGN NOTE: WHY check the XML instead of rendering? There is no PowerPoint renderer on the build
 // machine, and the pptx generator reports no error for off-slide or overlapping text. WHY are
-// cards/rules ignored?  A: text is MEANT to sit on a panel; only text-on-text or text-on-image is a
-// fault. WHY check negative extents?  A: PowerPoint refuses to open a file with a negative
-// width/height and gives no hint which shape. NOTE: developer tooling for the deck, not part of the
-// web app.
+// cards/rules ignored? Text is MEANT to sit on a panel; only text-on-text or text-on-image is a
+// fault. WHY check negative extents? PowerPoint refuses to open a file with a negative width/height
+// and gives no hint which shape. NOTE: developer tooling for the deck, not part of the web app.
 /** Geometry check for the built deck.
  *
  * There is no renderer on this machine, and pptxgenjs will happily emit text that runs off the
@@ -23,7 +19,8 @@
  * only text overlapping other text is a real fault.
  */
 // Imports: path helpers locate the pptx next to this file; createRequire lets an ES module load a CommonJS dependency.
-// HONEST NOTE: readFileSync is imported on the next line but never used (the pptx is read by adm-zip), which is the one eslint warning in this repo.
+// NOTE: readFileSync is imported on the next line but never used (the pptx is read by adm-zip),
+// which is the one eslint warning in this repo.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

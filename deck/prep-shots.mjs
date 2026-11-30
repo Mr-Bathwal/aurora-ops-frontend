@@ -5,12 +5,7 @@
 // =====================================================================================
 // USAGE: node deck/prep-shots.mjs [baseUrl]   (the app + backend must be running; the 'run' assets
 // need a working LLM key because they really run the agent)
-// KEYWORDS: each asset names a DOM element via a `find` function that runs INSIDE the page and
-// returns its rectangle; clip = rectangle + padding; fullPage screenshot with the clip converted to
-// page coordinates (a viewport-only clip would cut off off-screen parts); deviceScaleFactor 2 for
-// sharp slides; waitForFunction to wait for the agent's verdict; prints the aspect ratios that
-// build-deck.mjs needs.
-// CROSS-Q: WHY locate elements in the DOM instead of fixed pixel crops?  A: hand-measured offsets
+// DESIGN NOTE: WHY locate elements in the DOM instead of fixed pixel crops? Hand-measured offsets
 // were all slightly wrong and break whenever the layout moves; this follows the layout and fails
 // loudly if an element is missing. NOTE: developer tooling, not part of the web app.
 /** Captures deck assets by asking the page where things are, rather than guessing coordinates.

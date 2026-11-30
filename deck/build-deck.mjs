@@ -4,21 +4,17 @@
 // =====================================================================================
 // USAGE: node deck/build-deck.mjs [output-name.pptx]   (writes next to this file; default name
 // Aurora-Ops-Overview.pptx)
-// KEYWORDS: pptxgenjs (a Node library that writes .pptx), LAYOUT_WIDE = 13.333 x 7.5 inch 16:9
-// slide, every position/size is in INCHES {x, y, w, h},
-//           helper functions (slide, card, node, arrow, stat, shot, seg, icon, beam), HUES accent
-// palette, base64-embedded PNG screenshots, speaker notes (addNotes), EBUSY fallback.
 // STRUCTURE: (1) imports + palette + constants  (2) drawing helpers  (3) fifteen slide blocks, each
 // wrapped in its own { ... } so every `const s` is local  (4) write the file.
-// CROSS-Q: WHY generate the deck from code and not edit it by hand in PowerPoint?  A: it is
+// DESIGN NOTE: WHY generate the deck from code and not edit it by hand in PowerPoint? It is
 // reproducible and diff-able: change one constant (palette, spacing) and every slide follows.
-// CROSS-Q: WHY draw the icons from shapes and not use an icon font or images?  A: no font/glyph
+// DESIGN NOTE: WHY draw the icons from shapes and not use an icon font or images? No font/glyph
 // needs to be installed on the presenting machine (see the icons comment below).
-// HONEST NOTE: every number on the slides (11 tools, 3.4 s, 33 tools, 35 min vs 10 s, ~11 hrs/week,
+// NOTE: every number on the slides (11 tools, 3.4 s, 33 tools, 35 min vs 10 s, ~11 hrs/week,
 // 10,000+ alerts ...) is TYPED TEXT in this file. Nothing here is computed from, or read out of,
 // the running backend.
-// HONEST NOTE: the deck is written for an EY-branded presentation (EY palette + logo image), which
-// is why the header talks about the EY 'Input -> Inflection Point -> Output' beam.
+// NOTE: the deck is written for an EY-branded presentation (EY palette + logo image), which is why
+// the header talks about the EY 'Input -> Inflection Point -> Output' beam.
 /** Builds the Aurora Ops deck.
  *
  * ── The organising idea ──────────────────────────────────────────────────────────────────────
@@ -97,9 +93,9 @@ const HUES = ["FFE600", "34D6BE", "FF9F1C", "4AA8E8", "9E8CF0"]; // yellow · mi
 // AR = ASPECT RATIOS (width / height) of each screenshot PNG. shot() needs them to fit an image
 // into a box WITHOUT stretching it.
 const AR = {
-  // HONEST NOTE: these ratios are hard-coded (they match the PNG pixel sizes in deck/img, e.g. ss-
-  // console 1876 x 1022); if a screenshot is re-taken at another size they must be updated by hand.
-  // ss-scene, chart and fleetgrid are listed but not used by any slide in this build.
+  // NOTE: these ratios are hard-coded (they match the PNG pixel sizes in deck/img, e.g. ss- console
+  // 1876 x 1022); if a screenshot is re-taken at another size they must be updated by hand. ss-
+  // scene, chart and fleetgrid are listed but not used by any slide in this build.
   "ss-console": 1.8356, "ss-graph": 1.8148, "ss-dashboard": 1.8399,
   "ss-scene": 1.6252, "ss-hosts": 2.9537, "ss-run": 1.8407,
   chart: 1.9608, fleetgrid: 3.7742,
@@ -580,8 +576,8 @@ function icon(s, kind, cx, cy, r = 0.28, hue = C.yellow) {
   // Right card.
   card(s, { x: 7.02, y: 2.16, w: 5.7, h: 4.16, accent: true });
   s.addText("ONE REAL RUN, MEASURED", { x: 7.36, y: 2.44, w: 5, h: 0.26, margin: 0, fontFace: F.mono, fontSize: 9.5, bold: true, color: C.yellow, charSpacing: 1.4 });
-  // Three facts about 'one real run, measured' (11 tools, 3.4 s, one-word verdict). HONEST NOTE:
-  // they are typed into this file by hand - not read from the app.
+  // Three facts about 'one real run, measured' (11 tools, 3.4 s, one-word verdict). NOTE: they are
+  // typed into this file by hand - not read from the app.
   const facts = [
     ["11", "tools called, each chosen by the model"],
     ["3.4s", "start to a verified report"],
@@ -769,7 +765,7 @@ function icon(s, kind, cx, cy, r = 0.28, hue = C.yellow) {
   // Loop caption.
   s.addText("repeats until the agent has seen enough", { x: 7.4, y: 3.86, w: 3.9, h: 0.28, margin: 0, fontFace: F.mono, fontSize: 10, color: C.yellow, align: "center" });
 
-  // Three technology cards: console / service / agents. HONEST NOTE: '33 tools', the model name and
+  // Three technology cards: console / service / agents. NOTE: '33 tools', the model name and
   // 'temperature 0' are typed text - check the backend before quoting them.
   const cols = [
     ["Console", "Next.js 16 · React 19\nTailwind v4\nframer-motion"],
@@ -794,8 +790,8 @@ function icon(s, kind, cx, cy, r = 0.28, hue = C.yellow) {
 
   // Column headings (first is blank for the row labels).
   const heads = ["", "Needs an estate", "Diagnoses", "Acts on it", "Verifies"];
-  // Rows: [name, needs an estate?, diagnoses?, acts?, verifies?]. HONEST NOTE: competitor
-  // capabilities are the author's own summary, typed in - verify before presenting.
+  // Rows: [name, needs an estate?, diagnoses?, acts?, verifies?]. NOTE: competitor capabilities are
+  // the author's own summary, typed in - verify before presenting.
   const rows = [
     ["Monitoring — Datadog, Zabbix", "Yes", "No", "No", "No"],
     ["RMM — NinjaOne, Atera", "No", "Rules only", "Scripted", "No"],
@@ -857,7 +853,7 @@ function icon(s, kind, cx, cy, r = 0.28, hue = C.yellow) {
   s.addNotes("Do not oversell. The strong, true claim is the first column: everyone else needs an estate we do not. Cleric's own positioning — read-only by design — is the cleanest proof that closing the loop is genuinely differentiated.");
 }
 
-// SLIDE 13 - OUTCOMES & IMPACT: run counts, a manual-vs-automation comparison, and two bars. HONEST
+// SLIDE 13 - OUTCOMES & IMPACT: run counts, a manual-vs-automation comparison, and two bars.
 // NOTE: '35 min', '10 sec', '30x' and '11 hrs saved' are the author's estimates, not measurements
 // from the app.
 /* ══════════════════════════ 13 — OUTCOMES & IMPACT ══════════════════════════ */
@@ -930,8 +926,8 @@ function icon(s, kind, cx, cy, r = 0.28, hue = C.yellow) {
   s.addText("≈ 10 sec", { x: bx + 0.2, y: 3.82, w: 1.25, h: barH, margin: 0, fontFace: F.head, fontSize: 18, bold: true, color: C.bg, valign: "middle" });
   s.addText("30×+ faster", { x: bx + 1.46, y: 3.82, w: bw - 1.64, h: barH, margin: 0, fontFace: F.mono, fontSize: 10, bold: true, color: C.bg, align: "right", valign: "middle" });
 
-  // Divider, then the weekly-time-saved stat. HONEST NOTE: 20 investigations x ~35 min is about
-  // 11.7 hours by hand; the slide rounds down to '~11 hrs'. Typed text, not computed.
+  // Divider, then the weekly-time-saved stat. NOTE: 20 investigations x ~35 min is about 11.7 hours
+  // by hand; the slide rounds down to '~11 hrs'. Typed text, not computed.
   s.addShape(pres.ShapeType.line, { x: 9.94, y: 4.68, w: 2.44, h: 0, line: { color: C.line, width: 1 } });
   stat(s, { x: 9.94, y: 4.84, w: 2.5, value: "~11 hrs", label: "saved per week at 20\nroutine investigations", size: 28 });
   // Presenter note: run times vary, so claim 'seconds'.
