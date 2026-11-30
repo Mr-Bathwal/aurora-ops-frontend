@@ -1,3 +1,17 @@
+// =====================================================================================
+// FILE: deck/check-deck.mjs  -  QA SCRIPT for the generated PowerPoint (Aurora-Ops-Overview.pptx):
+// flags text running off a slide, text overlapping text or images, and negative shape sizes
+// =====================================================================================
+// USAGE: node deck/check-deck.mjs [file.pptx]
+// KEYWORDS: a .pptx is a ZIP of XML files (adm-zip), slide geometry in EMU (English Metric Units:
+// 914,400 per inch), regex over <a:off>/<a:ext> (offset/size) elements, rectangle-intersection
+// test, createRequire to use a CommonJS package from an ES module.
+// CROSS-Q: WHY check the XML instead of rendering?  A: there is no PowerPoint renderer on the build
+// machine, and the pptx generator reports no error for off-slide or overlapping text. WHY are
+// cards/rules ignored?  A: text is MEANT to sit on a panel; only text-on-text or text-on-image is a
+// fault. WHY check negative extents?  A: PowerPoint refuses to open a file with a negative
+// width/height and gives no hint which shape. NOTE: developer tooling for the deck, not part of the
+// web app.
 /** Geometry check for the built deck.
  *
  * There is no renderer on this machine, and pptxgenjs will happily emit text that runs off the
@@ -8,33 +22,42 @@
  * Cards and rules are ignored deliberately. Text is *meant* to sit on top of a filled panel;
  * only text overlapping other text is a real fault.
  */
+// readFileSync / path helpers; createRequire lets an ES module load a CommonJS dependency.
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
+// Use adm-zip (CommonJS) to read the pptx as a zip.
 const require = createRequire(import.meta.url);
 const AdmZip = require("adm-zip");
 const HERE = dirname(fileURLToPath(import.meta.url));
 
+// EMU per inch; the slide is 13.333 x 7.5 inches (16:9); PAD = tolerance in inches.
 const EMU = 914400;
 const W = 13.333, H = 7.5;
 const PAD = 0.02;          // tolerance, in inches
 
+// The pptx file (CLI arg or the default name), opened relative to this folder.
 const FILE = process.argv[2] ?? "Aurora-Ops-Overview.pptx";
 const zip = new AdmZip(resolve(HERE, FILE));
 console.log(`checking ${FILE}\n`);
+// All slide XML files (ppt/slides/slideN.xml) sorted by slide number.
 const slides = zip
   .getEntries()
   .filter((e) => /^ppt\/slides\/slide\d+\.xml$/.test(e.entryName))
   .sort((a, b) => Number(a.entryName.match(/\d+/)[0]) - Number(b.entryName.match(/\d+/)[0]));
 
+// Counters for the three problem types.
 let offSlide = 0, collisions = 0, negatives = 0;
 
+// For each slide...
 for (const [i, entry] of slides.entries()) {
   const xml = zip.readAsText(entry);
   const boxes = [];
 
+  // Negative sizes: check every <a:ext cx cy> for a negative number (PowerPoint would refuse to
+  // open the file).
   /* Negative extents. pptxgenjs will happily write a negative cx/cy if a shape is given a
      negative width or height — an upward arrow drawn as h: -1.54, say. A zip reader parses
      the result without complaint and PowerPoint then refuses to open the file at all, with
@@ -47,15 +70,19 @@ for (const [i, entry] of slides.entries()) {
     }
   }
 
+  // Each <p:sp> is one shape: read its position and size, and the text it carries.
   // Each <p:sp> is one shape. Take its transform and whether it carries any text.
   for (const sp of xml.split("<p:sp>").slice(1)) {
     const off = sp.match(/<a:off x="(-?\d+)" y="(-?\d+)"\/>/);
     const ext = sp.match(/<a:ext cx="(\d+)" cy="(\d+)"\/>/);
     if (!off || !ext) continue;
     const texts = [...sp.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => m[1]).join(" ").trim();
+    // No text = a card or rule: ignore.
     if (!texts) continue;                       // a card or a rule, not text
+    // Rotated shapes are decorative beams: ignore.
     if (/rot="/.test(sp)) continue;             // rotated beams are decorative
 
+    // Record the text box in inches.
     boxes.push({
       kind: "text",
       x: +off[1] / EMU, y: +off[2] / EMU,
@@ -64,6 +91,7 @@ for (const [i, entry] of slides.entries()) {
     });
   }
 
+  // Pictures (<p:pic>) are collected too, so text lying on top of a screenshot is detected.
   /* Images too. This is the check that was missing, and it is the one that mattered: text laid
      over a screenshot passed silently because only text was ever compared against text. A
      caption belongs beside or beneath a picture, never on top of one. */
@@ -79,6 +107,7 @@ for (const [i, entry] of slides.entries()) {
     });
   }
 
+  // OFF-SLIDE test: any box beyond the slide edges (plus tolerance).
   for (const b of boxes) {
     const over = [];
     if (b.x < -PAD) over.push(`left ${b.x.toFixed(2)}"`);
@@ -91,12 +120,16 @@ for (const [i, entry] of slides.entries()) {
     }
   }
 
+  // Pairwise overlap test between all boxes on the slide.
   for (let a = 0; a < boxes.length; a++) {
     for (let c = a + 1; c < boxes.length; c++) {
       const p = boxes[a], q = boxes[c];
+      // Two images never conflict.
       if (p.kind === "image" && q.kind === "image") continue;   // two pictures never share a slot
+      // Overlap width and height = intersection of the two rectangles.
       const ox = Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x);
       const oy = Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y);
+      // Report overlaps bigger than 0.06 inch in both directions (TEXT ON IMAGE or TEXT OVERLAP).
       if (ox > 0.06 && oy > 0.06) {
         collisions++;
         const kind = p.kind === "image" || q.kind === "image" ? "TEXT ON IMAGE" : "TEXT OVERLAP";
@@ -109,6 +142,7 @@ for (const [i, entry] of slides.entries()) {
   }
 }
 
+// Summary line (and 'clean' when nothing was found).
 console.log(
   `\n${slides.length} slides · ${offSlide} off-slide · ${collisions} text collisions · ${negatives} negative extents` +
   `${offSlide + collisions + negatives === 0 ? "  — clean" : ""}`
